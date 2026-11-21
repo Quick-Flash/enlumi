@@ -553,6 +553,11 @@ impl Workbench {
     ) {
         pane.background.set(recipe.background);
         pane.state_tint.set(recipe.state_tint);
+        let mut activity = recipe.activity_annotations.clone();
+        if recipe.setting_notifications {
+            activity.insert(crate::activity::Channel::Settings);
+        }
+        pane.activity_annotations.set(activity);
         let mut order = BTreeMap::new();
         for line in pane.lines.get_untracked() {
             let source = line
@@ -785,6 +790,8 @@ pub fn available_plots(instance: &crate::profile_instance::AppliedProfile) -> Ve
             name: view.name.clone(),
             background: None,
             state_tint: false,
+            setting_notifications: false,
+            activity_annotations: Default::default(),
             lines: prepared
                 .fields
                 .iter()

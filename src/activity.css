@@ -1,0 +1,39 @@
+.browser-fields { flex: 1; min-height: 0; min-width: 0; gap: inherit; }
+.browser-field-tools { margin-left: auto; gap: 3px; align-items: center; }
+.activity-pane { flex: 1; min-width: 0; min-height: 0; gap: 4px; }
+.activity-tools { flex: none; gap: 4px; align-items: center; }
+.activity-search { flex: 1; min-width: 60px; }
+.activity-channel { flex: 1; min-width: 0; }
+.activity-filter { flex: none; min-width: 90px; }
+.activity-body { flex: 1; min-height: 0; min-width: 0; }
+.activity-list { flex: 1; min-width: 0; min-height: 0; overflow-y: auto; }
+.activity-record { flex: none; height: 42px; padding: 3px 8px; gap: 6px; align-items: center; border-bottom: 1px solid var(--app-border); }
+.activity-record:hover { background: var(--app-hover); }
+.activity-record-selected { background: var(--app-selected); }
+.activity-time { flex: none; width: 58px; font-size: var(--app-font-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.activity-record-body { flex: 1; min-width: 0; }
+.activity-record-meta { gap: 8px; font-size: var(--app-font-xs); }
+.activity-source, .activity-summary { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.activity-details { flex: 0 1 42%; max-height: 42%; min-width: 0; min-height: 0; background: var(--app-surface); border-top: 1px solid var(--app-border); overflow-y: auto; }
+.activity-detail-content { gap: 6px; padding: 6px; }
+.activity-detail-heading { justify-content: space-between; align-items: center; }
+.activity-full-text { flex: none; min-height: 54px; }
+.activity-raw { flex: none; min-height: 54px; font-size: var(--app-font-xs); }
+.activity-event-name { align-items: center; gap: 4px; }
+.activity-event-name .zui-input { flex: 1; min-width: 0; }
+.activity-history { flex: none; gap: 6px; }
+.activity-history-record { font-size: var(--app-font-xs); }
+.activity-empty { padding: 12px; }
+.activity-error { color: var(--app-danger-text); }
+.activity-warning { color: var(--app-warning); }
+.activity-annotation-source { flex: none; height: var(--app-control-height); padding: 2px 5px; gap: 4px; font-size: var(--app-font-xs); border: 1px solid var(--app-border); border-radius: var(--app-radius); background: var(--app-control); color: var(--app-foreground); cursor: grab; }
+.activity-annotation-source:hover { background: var(--app-hover); }
+.activity-notification-layer { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.activity-marker.zui-tooltip__trigger { position: absolute; pointer-events: auto; }
+.activity-marker-point { position: absolute; top: -6px; width: 1px; height: 6px; background: var(--app-muted); pointer-events: none; }
+.activity-notification.app-action.zui-button[data-variant="ghost"] { max-width: 150px; height: 23px; min-height: 23px; padding: 2px 6px; font-size: var(--app-font-xs); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.activity-notification-legend { gap: 6px; align-items: center; padding: 3px 6px; background: var(--app-surface); font-size: var(--app-font-xs); }
+.activity-annotation-target { outline: 1px dashed var(--app-accent); outline-offset: -1px; }
+.activity-marker-tooltip { max-width: 360px; }
+.activity-marker-tooltip-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.activity-record:focus-visible, .activity-annotation-source:focus-visible { outline: 1px solid var(--app-focus); outline-offset: -1px; }

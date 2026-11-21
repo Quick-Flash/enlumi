@@ -339,12 +339,8 @@ Keep Enlumi's AGPL-3.0-or-later license and existing Cargo workspace.
 | GPU embedding | zgui's `surface` re-export: `SurfaceHandle`, `SurfaceRenderer`, `GpuShare` | Prove rendering into a docked pane with the shared device. No second window/device is required initially. |
 | Tiles and terrain | `src/mapping/` raster tile service, local XYZ, camera and terrain prototype | Loading, caching, geographic metadata, map presentation and later terrain preparation. |
 
-The foundation branch pins zgui `41324c95` from
-`Quick-Flash/zgui:enlumi/all-fixes-pr-21` and plot `55378525` from
-`Quick-Flash/zgui-plot:master`, including the mode-band improvements.
-`Cargo.lock` records this pair; sibling checkouts are not required.
-The two repositories have different commits; their resolved **framework**
-revision must match, not their Git SHAs.
+Enlumi and its plot dependency use the same upstream Zgui Git source.
+Cargo.lock records the resolved revisions. No sibling checkouts are required.
 
 ## Rendering decisions to prove first
 

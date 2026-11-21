@@ -37,6 +37,148 @@ fn load(bytes: &[u8]) -> LogStore {
 }
 
 #[test]
+fn activity_mavlink_reassembles_status_text_and_separates_shell_output() {
+    fn payload(id: u32, fields: &[(&str, &[u8])]) -> Vec<u8> {
+        let d = definition(id).unwrap();
+        let mut p = vec![
+            0;
+            d.fields
+                .iter()
+                .map(|f| f.offset + f.kind.width() * f.count)
+                .max()
+                .unwrap()
+        ];
+        for (name, value) in fields {
+            let f = d.fields.iter().find(|f| f.name == *name).unwrap();
+            p[f.offset..f.offset + value.len()].copy_from_slice(value);
+        }
+        p
+    }
+    let mut bytes = Vec::new();
+    let text = vec![b'x'; 50];
+    bytes.extend(packet(
+        ORIGIN,
+        253,
+        &payload(
+            253,
+            &[
+                ("severity", &[4]),
+                ("text", &text),
+                ("id", &42_u16.to_le_bytes()),
+                ("chunk_seq", &[0]),
+            ],
+        ),
+        true,
+        0,
+    ));
+    bytes.extend(packet(
+        ORIGIN + 100,
+        126,
+        &payload(
+            126,
+            &[
+                ("device", &[10]),
+                ("flags", &[1]),
+                ("count", &[5]),
+                ("data", b"pxh> "),
+            ],
+        ),
+        true,
+        0,
+    ));
+    bytes.extend(packet(
+        ORIGIN + 200,
+        253,
+        &payload(
+            253,
+            &[
+                ("severity", &[4]),
+                ("text", b" done\0"),
+                ("id", &42_u16.to_le_bytes()),
+                ("chunk_seq", &[1]),
+            ],
+        ),
+        true,
+        0,
+    ));
+    bytes.extend(packet(
+        ORIGIN + 300,
+        126,
+        &payload(
+            126,
+            &[
+                ("device", &[10]),
+                ("flags", &[0]),
+                ("count", &[3]),
+                ("data", b"cmd"),
+            ],
+        ),
+        true,
+        0,
+    ));
+    let log = load(&bytes);
+    assert_eq!(log.activity.len(), 2);
+    assert_eq!(log.activity[0].channel, crate::activity::Channel::Messages);
+    assert_eq!(log.activity[0].text(), format!("{} done", "x".repeat(50)));
+    assert!(log.activity[0].raw.contains("reassembled"));
+    assert_eq!(log.activity[1].channel, crate::activity::Channel::Console);
+    assert_eq!(log.activity[1].text(), "pxh> ");
+}
+
+#[test]
+fn activity_mavlink_events_retain_numeric_identity_and_external_severity() {
+    let definition = definition(410).unwrap();
+    let mut payload = vec![0; definition.base_len];
+    for (name, bytes) in [
+        ("id", 0x1020_3040_u32.to_le_bytes().as_slice()),
+        ("log_levels", &[0x74]),
+    ] {
+        let field = definition
+            .fields
+            .iter()
+            .find(|field| field.name == name)
+            .unwrap();
+        payload[field.offset..field.offset + bytes.len()].copy_from_slice(bytes);
+    }
+    let log = load(&packet(ORIGIN, 410, &payload, true, 0));
+    let event = &log.activity[0];
+    assert_eq!(event.channel, crate::activity::Channel::Events);
+    assert_eq!(event.event_key().as_deref(), Some("mavlink/1/270544960"));
+    assert_eq!(event.severity, Some(crate::activity::Severity(4)));
+    assert_eq!(event.timing, crate::activity::Timing::Exact(0.));
+}
+
+#[test]
+fn activity_mavlink_parameter_replies_track_changes_not_repeated_observations() {
+    let d = definition(22).unwrap();
+    let mut bytes = Vec::new();
+    for (i, value) in [1_f32, 1., 2.].into_iter().enumerate() {
+        let mut p = vec![0; d.base_len];
+        for (name, value) in [
+            ("param_id", b"GAIN".as_slice()),
+            ("param_type", &[9]),
+            ("param_value", &value.to_le_bytes()),
+        ] {
+            let f = d.fields.iter().find(|f| f.name == name).unwrap();
+            p[f.offset..f.offset + value.len()].copy_from_slice(value);
+        }
+        bytes.extend(packet(ORIGIN + i as u64 * 1_000_000, 22, &p, false, 0));
+    }
+    let log = load(&bytes);
+    assert_eq!(log.activity.len(), 3);
+    assert_eq!(log.activity.iter().filter(|r| r.is_change()).count(), 1);
+    assert_eq!(log.activity[2].timing, crate::activity::Timing::Exact(2.));
+    assert!(matches!(
+        &log.activity[2].content,
+        crate::activity::Content::Parameter {
+            previous: Some(crate::activity::Value::Float32(1.)),
+            value: crate::activity::Value::Float32(2.),
+            ..
+        }
+    ));
+}
+
+#[test]
 fn independent_pymavlink_fixture_decodes_mixed_versions_fields_instances_and_clocks() {
     let log = load(FIXTURE);
     assert!(log.warnings.is_empty(), "{:?}", log.warnings);

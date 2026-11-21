@@ -5,9 +5,17 @@ use px4_ulog::stream_parser::{
     read_file_with_simple_callback,
 };
 
-pub(super) fn read(path: &str) -> Result<Vec<LogSetting>, String> {
+pub(super) fn read(
+    path: &str,
+    origin: u64,
+) -> Result<(Vec<LogSetting>, Vec<crate::activity::Record>), String> {
     let mut settings = Vec::new();
+    let mut activity = crate::activity::Builder::default();
+    let mut order = 0;
+    let mut anchor = None;
     read_file_with_simple_callback(path, &mut |message| {
+        super::ulog_activity::ingest(&mut activity, message, order, origin, &mut anchor);
+        order += 1;
         let setting = match message {
             Message::ParameterMessage(parameter) => {
                 let (name, value, stage, data_type) = match parameter {
@@ -64,7 +72,7 @@ pub(super) fn read(path: &str) -> Result<Vec<LogSetting>, String> {
         SimpleCallbackResult::KeepReading
     })
     .map_err(|error| format!("Cannot read ULog settings: {error}"))?;
-    Ok(settings)
+    Ok((settings, activity.records))
 }
 
 fn format_value(data_type: &str, bytes: &[u8]) -> String {

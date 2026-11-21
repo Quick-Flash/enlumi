@@ -21,6 +21,7 @@ for names, unit handling, settings provenance, and conversion rollout.
 | Area | Modules | Responsibility |
 | --- | --- | --- |
 | Application | `app`, `state`, `startup` | Window composition, log lifecycle, durable pane state |
+| Recorded activity | `activity`, `activity_state`, `activity_pane`, `activity_notifications` | Typed parameter history, provenance-separated messages, virtualized sidebar, per-plot annotations |
 | Log adapter | `log` | ULog/Blackbox decoders, time origins, numeric columns, load warnings |
 | Field browser | `browser`, `field_tree`, `field_row`, `field_selection` | Search, expansion, selection, group drag/drop |
 | Workspace | `workspace`, `panel` | Compose public docking, links, fitted geometry, and equalization APIs |
@@ -55,6 +56,26 @@ Source identity remains distinct from profile display metadata. Field aliases
 and units propagate through browser, legends, and filter labels. State-band
 geometry uses the same mapping and refresh machinery as manually-created bands.
 See [profile format and limits](PROFILES.md).
+
+## Recorded activity
+
+Importers also populate `LogStore::activity`. Records retain flight/source identity,
+file order, raw fields, severity, and typed payloads. Parameter observations keep
+initial/default/repeated/change roles; defaults never replace observed state.
+Timing distinguishes recorded timestamps, estimated record positions, and unknown
+times. ULog's existing metadata streaming pass captures activity alongside settings;
+MAVLink extracts STATUSTEXT, shell replies, parameter replies, and raw structured
+events using the generated wire schema. Chunked status text preserves partial
+messages and is reassembled within system/component/message identity.
+
+The Fields and Activity tabs share the sidebar. Activity channel filters and
+event names persist in `activity.json`. Structured events carry numeric IDs and
+source namespaces. Saved names use ULog event IDs or MAVLink component and
+event IDs. Original IDs and payloads remain available in record details.
+
+Time plots store their enabled Activity channels in plot recipes. The overlay
+groups nearby records and uses the sidebar to inspect a marker's full record
+set. Older recipes with `setting_notifications` enable the Settings channel.
 
 ## Design tokens and themes
 

@@ -39,16 +39,16 @@ ureq = { version = "3.4.2", default-features = false, features = ["rustls"] }
 syn = { version = "3.0.9", features = ["full"] }
 proc-macro2 = { version = "1.0.107", features = ["span-locations"] }
 wasmtime = { version = "49", default-features = false, features = ["cranelift", "runtime", "std"] }
-# Follow Quick-Flash/zgui branch enlumi/pr-stack; Cargo.lock pins exact commits.
-zgui = { git = "https://github.com/Quick-Flash/zgui", branch = "enlumi/pr-stack" }
-zgui-image = { git = "https://github.com/Quick-Flash/zgui", branch = "enlumi/pr-stack" }
+# Follow upstream Zgui with editor and plots. Cargo.lock pins the exact commit.
+zgui = { git = "https://github.com/zortax/zgui" }
+zgui-image = { git = "https://github.com/zortax/zgui" }
 zgui-editor = { git = "https://github.com/Quick-Flash/zgui-editor", rev = "a5f84d76cd3f7e28860ea637f1e244501b524844", features = ["lang-rust"] }
-zgui-ui = { git = "https://github.com/Quick-Flash/zgui", branch = "enlumi/pr-stack" }
-zgui-ui-primitives = { git = "https://github.com/Quick-Flash/zgui", branch = "enlumi/pr-stack" }
-zgui-ui-tokens = { git = "https://github.com/Quick-Flash/zgui", branch = "enlumi/pr-stack" }
+zgui-ui = { git = "https://github.com/zortax/zgui" }
+zgui-ui-primitives = { git = "https://github.com/zortax/zgui" }
+zgui-ui-tokens = { git = "https://github.com/zortax/zgui" }
 
 [target.'cfg(target_os = "linux")'.dependencies]
-zgui-platform-wayland = { git = "https://github.com/Quick-Flash/zgui", branch = "enlumi/pr-stack" }
+zgui-platform-wayland = { git = "https://github.com/zortax/zgui" }
 
 [build-dependencies]
 mavlink-bindgen = { version = "0.19.1", default-features = false, features = ["mav2-message-extensions"] }
@@ -63,12 +63,12 @@ objc2-foundation = { version = "0.3.2", default-features = false, features = ["s
 
 [dev-dependencies]
 accesskit = "0.24"
-zgui-render-wgpu = { git = "https://github.com/Quick-Flash/zgui", branch = "enlumi/pr-stack" }
-zgui-render-vector-vello = { git = "https://github.com/Quick-Flash/zgui", branch = "enlumi/pr-stack" }
-zgui-profile = { git = "https://github.com/Quick-Flash/zgui", branch = "enlumi/pr-stack" }
-zgui-testkit-view = { git = "https://github.com/Quick-Flash/zgui", branch = "enlumi/pr-stack" }
-zgui-platform-headless = { git = "https://github.com/Quick-Flash/zgui", branch = "enlumi/pr-stack" }
-zgui-testkit-scene = { git = "https://github.com/Quick-Flash/zgui", branch = "enlumi/pr-stack" }
+zgui-render-wgpu = { git = "https://github.com/zortax/zgui" }
+zgui-render-vector-vello = { git = "https://github.com/zortax/zgui" }
+zgui-profile = { git = "https://github.com/zortax/zgui" }
+zgui-testkit-view = { git = "https://github.com/zortax/zgui" }
+zgui-platform-headless = { git = "https://github.com/zortax/zgui" }
+zgui-testkit-scene = { git = "https://github.com/zortax/zgui" }
 
 [target.'cfg(windows)'.dependencies]
 zip = { version = "8", default-features = false, features = ["deflate-flate2"] }
@@ -76,13 +76,3 @@ windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_System_
 
 [target.'cfg(any(windows, target_os = "macos"))'.dependencies]
 ureq = { version = "3.4.2", default-features = false, features = ["native-tls"] }
-
-# Keep upstream dependencies from editor/plot on the same framework fork.
-# PR branches and aggregate revisions: docs/UPSTREAM_PATCHES.md.
-[patch."https://github.com/zortax/zgui"]
-zgui = { git = "https://github.com/Quick-Flash/zgui", branch = "enlumi/pr-stack" }
-zgui-css = { git = "https://github.com/Quick-Flash/zgui", branch = "enlumi/pr-stack" }
-zgui-interned = { git = "https://github.com/Quick-Flash/zgui", branch = "enlumi/pr-stack" }
-zgui-profile = { git = "https://github.com/Quick-Flash/zgui", branch = "enlumi/pr-stack" }
-zgui-text-style = { git = "https://github.com/Quick-Flash/zgui", branch = "enlumi/pr-stack" }
-zgui-ui = { git = "https://github.com/Quick-Flash/zgui", branch = "enlumi/pr-stack" }

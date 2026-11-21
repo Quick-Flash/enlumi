@@ -477,6 +477,8 @@ impl Capture {
             name: name.into(),
             background: pane.background.get_untracked(),
             state_tint: pane.state_tint.get_untracked(),
+            setting_notifications: false,
+            activity_annotations: pane.activity_annotations.get_untracked(),
             lines,
             geometry,
             geometry_style,

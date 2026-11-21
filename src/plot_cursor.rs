@@ -1,3 +1,5 @@
+use crate::activity_annotation::ActivityAnnotationLegendProps;
+use crate::activity_notifications::ActivityNotificationsProps;
 use crate::analysis_range::AnalysisRangeProps;
 use crate::band_background::BandBackgroundProps;
 use crate::geometry_legend::GeometryLegendProps;
@@ -67,11 +69,15 @@ pub fn CursorPlot(
             (!spectral).then(||AnyView::new(view!{StateTraceOverlay(workbench=workbench,pane=pane,visible=visible)})).into_view(),
             (!spectral).then(|| AnyView::new((view! { GeometryOverlay(workbench=workbench,pane=pane,visible=visible) }.into_view(), view! { AnalysisRange(workbench=workbench,pane=pane,visible=visible) }.into_view()))).into_view(),
             view! {MeasurementOverlay(workbench=workbench,pane=pane,visible=visible)}.into_view()
+            ,(!spectral).then(||AnyView::new(view! {ActivityNotifications(workbench=workbench,pane=pane,visible=visible)})).into_view()
             ,(!spectral).then(||AnyView::new(view! {TimeMarker(workbench=workbench,pane=pane,visible=visible)})).into_view()
         ))
         })),
         legend_extra_visible: Signal::derive_local(move || {
             !pane.geometry.with(|ids| ids.is_empty())
+                || !pane
+                    .activity_annotations
+                    .with(std::collections::BTreeSet::is_empty)
         }),
         ..Default::default()
     };
@@ -79,5 +85,5 @@ pub fn CursorPlot(
     host_actions = host,
     visible = visible,
     linked = linked,
-    options = plot_options) {GeometryLegend(workbench=workbench,pane=pane)} } }
+    options = plot_options) {GeometryLegend(workbench=workbench,pane=pane) ActivityAnnotationLegend(pane=pane)} } }
 }

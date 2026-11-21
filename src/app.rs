@@ -30,6 +30,8 @@ pub fn WorkbenchApp(
     #[prop(default = LastLogDirectory::user())] log_directory: LastLogDirectory,
 ) -> impl IntoView {
     let workbench = Workbench::new();
+    #[cfg(not(test))]
+    crate::activity_state::install_preferences(workbench.activity);
     if let Some(path) = initial_path {
         workbench.open(path);
     }
@@ -57,7 +59,9 @@ pub fn WorkbenchApp(
                 }) {
             column(class = "page workbench", class:workbench-dragging = move || workbench.drag.state.get().is_some_and(|drag| drag.3) || workbench.line_drag.state.get().is_some_and(|drag| drag.moving) || workbench.filter_input_ui.drag.get().is_some_and(|drag| drag.moving),
                 on:key_down:capture = move |event| {
+                    if event.modifiers.control() && !event.modifiers.alt() && !event.modifiers.meta() && matches!(&event.key,zgui::vocab::Key::Character(key) if matches!(key.as_str(),"`"|"~")) {workbench.toggle_activity();event.prevent_default();event.stop_propagation();return;}
                     if workbench.timeline_shortcut(event,event.modifiers) {event.prevent_default();event.stop_propagation();return;}
+                    if event.key == zgui::vocab::Key::Named(zgui::vocab::NamedKey::Escape) && workbench.activity.drag.get_untracked().is_some() {workbench.cancel_activity_annotation();event.prevent_default();event.stop_propagation();return;}
                     if workbench.measurement_shortcut(event, event.modifiers) {
                         event.prevent_default();event.stop_propagation();return;
                     }

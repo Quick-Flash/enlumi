@@ -42,18 +42,12 @@ It builds release, opens its own instance, verifies presented GPU frames, and
 closes that instance. Close existing release instances before rebuilding on
 Windows: running executables can prevent Cargo from replacing them.
 
-## Zgui fork development
+## Zgui dependencies
 
-Zgui dependencies and testkits pin a public commit from
-[Quick-Flash/zgui, branch `enlumi/all-fixes-pr-21`](https://github.com/Quick-Flash/zgui/tree/enlumi/all-fixes-pr-21).
-`Cargo.toml` records the full revision. Plot dependencies also pin a public
-commit from [Quick-Flash/zgui-plot, branch `master`](https://github.com/Quick-Flash/zgui-plot/tree/master).
-No sibling checkout is required.
-
-Enlumi's framework source patches keep the upstream framework dependencies of
-plot and editor on that same fork revision. Update every framework dependency,
-testkit, and source patch together, and commit `Cargo.lock` with the changes.
-See [fork revisions](docs/UPSTREAM_PATCHES.md) for the consumed branches and patches.
+Framework dependencies and testkits follow [upstream Zgui](https://github.com/zortax/zgui).
+Editor and plot dependencies share that Git source. Cargo.lock pins the exact
+commits, so no sibling checkout is required. See [dependency history](docs/UPSTREAM_PATCHES.md)
+for editor and plot fork details.
 
 ## Pull requests
 

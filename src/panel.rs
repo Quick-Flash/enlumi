@@ -85,7 +85,7 @@ pub fn Panel(
                 }
             }
             PlotContext(workbench=workbench,pane=pane) {
-            column(class = "plot-content", class:legend-drop-active = move || workbench.line_drag.target.get().is_some_and(|target| target.pane == pane.id)) {
+            column(class = "plot-content",class:activity-annotation-target=move ||workbench.activity.target.get()==Some(pane.id), class:legend-drop-active = move || workbench.line_drag.target.get().is_some_and(|target| target.pane == pane.id)) {
                 if move || pane.trajectory.with(Option::is_some) {
                     TrajectoryPlot(workbench=workbench,pane=pane,visible=visible,group=groups.spatial)
                 } else { if move || pane.analysis.with(|result| result.as_ref().is_some_and(|result| result.heatmap.is_some())) {
@@ -94,7 +94,7 @@ pub fn Panel(
                     CursorPlot(workbench = workbench, pane = pane, visible = visible, linked = cursor)
                 }
                 }
-                if move || pane.trajectory.with(Option::is_none) && pane.analysis.get().is_none() && pane.lines.with(|lines| lines.is_empty()) {
+                if move || pane.trajectory.with(Option::is_none) && pane.analysis.get().is_none() && pane.lines.with(|lines| lines.is_empty()) && pane.activity_annotations.with(std::collections::BTreeSet::is_empty) {
                     column(class = "plot-empty", a11y:label = "Empty plot") {
                         text(class = "empty-title") {{move ||pane.loading.get().unwrap_or_else(||"Drag fields or views here".into())}}
                         text(class = "muted") {{move ||if pane.loading.with(Option::is_some){"Available data appears while remaining fields prepare."}else{"Choose Fields or Profiles in sidebar, then drag an item onto this plot."}}}

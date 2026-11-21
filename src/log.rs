@@ -1,5 +1,6 @@
 mod blackbox;
 mod tlog;
+mod ulog_activity;
 mod ulog_settings;
 
 use plot::{PlotPoint, time_series::SeriesData};
@@ -72,6 +73,7 @@ pub struct LogStore {
     pub warnings: Vec<String>,
     pub blackbox_headers: BTreeMap<usize, bbl_parser::BBLHeader>,
     pub settings: BTreeMap<usize, Vec<LogSetting>>,
+    pub activity: Vec<crate::activity::Record>,
     origin: u64,
     signals: BTreeMap<String, RawSignal>,
 }
@@ -121,14 +123,26 @@ impl LogStore {
         let mut store = Self::from_parsed(name, origin, parsed)?;
         // The full parser exposes sample columns only. Its public streaming
         // API supplies parameter and information records in a separate pass.
-        match std::panic::catch_unwind(|| ulog_settings::read(path)) {
-            Ok(Ok(settings)) => {
+        match std::panic::catch_unwind(|| ulog_settings::read(path, origin)) {
+            Ok(Ok((settings, activity))) => {
                 store.settings.insert(1, settings);
+                store.activity = activity;
             }
             Ok(Err(error)) => store.warnings.push(error),
             Err(_) => store
                 .warnings
                 .push("ULog settings decoder rejected malformed data".into()),
+        }
+        store.duration = store
+            .activity
+            .iter()
+            .filter_map(|r| r.timing.seconds())
+            .fold(store.duration, f64::max);
+        if store.catalogue.is_empty()
+            && store.activity.is_empty()
+            && store.settings.values().all(Vec::is_empty)
+        {
+            return Err("ULog contains no recorded samples, settings or messages".into());
         }
         store.add_setting_signals();
         Ok(store)
@@ -187,9 +201,6 @@ impl LogStore {
                 }
             }
         }
-        if signals.is_empty() {
-            return Err("ULog contains no plottable timestamped signals".into());
-        }
         let catalogue = signals
             .iter()
             .map(|(id, signal)| SignalInfo {
@@ -203,6 +214,7 @@ impl LogStore {
             duration: relative_seconds(last, origin),
             blackbox_headers: BTreeMap::new(),
             settings: BTreeMap::new(),
+            activity: Vec::new(),
             warnings,
             origin,
             signals,

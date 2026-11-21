@@ -136,9 +136,30 @@ impl LogStore {
             warnings,
             blackbox_headers,
             settings,
+            activity: Vec::new(),
             origin: 0,
             signals,
         };
+        let mut activity = crate::activity::Builder::default();
+        for (flight, settings) in &store.settings {
+            for (order, setting) in settings
+                .iter()
+                .enumerate()
+                .filter(|(_, s)| !s.decoder_header())
+            {
+                activity.parameter(
+                    *flight,
+                    order,
+                    crate::activity::Timing::Unknown,
+                    "Blackbox header".into(),
+                    setting.name.clone(),
+                    crate::activity::Value::Text(setting.value.clone()),
+                    crate::activity::Phase::Initial,
+                    setting.kind.clone(),
+                );
+            }
+        }
+        store.activity = activity.records;
         store.add_setting_signals();
         Ok(store)
     }

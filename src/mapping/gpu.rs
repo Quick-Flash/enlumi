@@ -155,7 +155,9 @@ impl Capture {
         rx.recv_timeout(std::time::Duration::from_secs(1))
             .map_err(|error| error.to_string())?
             .map_err(|error| error.to_string())?;
-        let mapped = slice.get_mapped_range();
+        let mapped = slice
+            .get_mapped_range()
+            .map_err(|error| format!("3D screenshot GPU readback failed: {error}"))?;
         let mut rgba = Vec::with_capacity((width * height * 4) as usize);
         for pixels in mapped.chunks_exact(row as usize) {
             rgba.extend_from_slice(&pixels[..(width * 4) as usize]);

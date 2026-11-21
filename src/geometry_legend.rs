@@ -20,7 +20,7 @@ pub fn register_snapshot_legend(workbench: Workbench, pane: Pane) {
                 .text
                 .truncate(description.text.len().saturating_sub(lines.len()));
         }
-        let entries = workbench
+        let mut entries: Vec<_> = workbench
             .legend_keys(pane)
             .into_iter()
             .filter_map(|key| {
@@ -50,6 +50,14 @@ pub fn register_snapshot_legend(workbench: Workbench, pane: Pane) {
                 Some(theme::LEGEND.entry(plot::LegendMarker::Line, &name, color, visible))
             })
             .collect();
+        for channel in pane.activity_annotations.get_untracked() {
+            entries.push(theme::LEGEND.entry(
+                plot::LegendMarker::Dot,
+                channel.annotation(),
+                theme::tick_text().color,
+                true,
+            ));
+        }
         description.push_legend(
             entries,
             (description.width - theme::LEGEND_RIGHT, theme::LEGEND_TOP),

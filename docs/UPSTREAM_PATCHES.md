@@ -1,6 +1,6 @@
 # UI fork changes
 
-Enlumi consumes Git branches from the Quick-Flash forks, with exact commits pinned in Cargo.lock. UI source copies
+Enlumi uses upstream Zgui and Quick-Flash editor and plot repositories. Cargo.lock pins their exact commits. UI source copies
 and local path patches are no longer needed. MAVLink XML remains vendored for
 reproducible offline code generation.
 
@@ -12,11 +12,10 @@ Plaizier's configured Git identity.
 
 ## Framework
 
-Fork: [Quick-Flash/zgui](https://github.com/Quick-Flash/zgui).
-Consumed branch: [`enlumi/pr-stack`](https://github.com/Quick-Flash/zgui/tree/enlumi/pr-stack),
-`dd7fadf2a25f3acb285a0d8d955ac9414ecf811e`. It is
-[upstream PR #33](https://github.com/zortax/zgui/pull/33) (`wayland-speedup`, native Wayland
-presentation pacing) with the focused branches below applied on top.
+Enlumi follows [upstream Zgui](https://github.com/zortax/zgui). The former
+`enlumi/pr-stack` included [PR #33](https://github.com/zortax/zgui/pull/33)
+and the focused changes below, which landed upstream. Frame probes use
+`Window::last_frame_report()` to read the completed frame.
 
 Each focused branch starts at upstream `main` (`a73861ea`) and is submitted as its own upstream PR.
 
@@ -75,14 +74,8 @@ Changes were recovered by comparing vendored sources with the current fork head.
 
 ## Dependency resolution
 
-Direct dependencies pin fork commits. Cargo patches map upstream framework
-packages used by editor and plots to that same framework commit, preventing
-duplicate framework types. Editor and plot PR branches retain upstream framework
-URLs, so upstream PRs do not depend on personal fork URLs.
-
-After upstream merges, update dependency pins and remove the framework source
-patch table when all consumers resolve the same upstream revision. No UI source
-vendoring needs to return.
+Enlumi, editor, and plots use one upstream Zgui Git source, resolved to the same
+commit in Cargo.lock. Cargo resolves it directly for all three consumers.
 
 Vendoring-only workspace manifests, line-ending normalization, and removed Clippy
 allowances were not ported. Forks retain upstream workspace metadata and lint

@@ -43,6 +43,7 @@ impl PlatformCx for RecordingCx<'_> {
         Ok(Arc::new(RecordingSurface(
             self.0.create_surface(attributes)?,
             self.1.clone(),
+            self.waker(),
         )))
     }
     fn destroy_surface(&self, id: SurfaceId) {
@@ -83,7 +84,7 @@ impl PlatformCx for RecordingCx<'_> {
     }
 }
 
-struct RecordingSurface(Arc<dyn Surface>, Arc<Mutex<State>>);
+struct RecordingSurface(Arc<dyn Surface>, Arc<Mutex<State>>, Arc<dyn Waker>);
 impl Surface for RecordingSurface {
     fn id(&self) -> SurfaceId {
         self.0.id()
@@ -123,7 +124,7 @@ impl Surface for RecordingSurface {
     }
     fn set_maximized(&self, value: bool) {
         self.1.lock().unwrap().maximized = value;
-        self.request_redraw();
+        self.2.wake(WakeReason::SurfaceStateChanged(self.id()));
     }
     fn is_maximized(&self) -> bool {
         self.1.lock().unwrap().maximized
@@ -133,7 +134,7 @@ impl Surface for RecordingSurface {
     }
     fn set_fullscreen(&self, value: Option<FullscreenMode>) {
         self.1.lock().unwrap().fullscreen = value;
-        self.request_redraw();
+        self.2.wake(WakeReason::SurfaceStateChanged(self.id()));
     }
     fn fullscreen(&self) -> Option<FullscreenMode> {
         self.1.lock().unwrap().fullscreen

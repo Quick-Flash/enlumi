@@ -1193,7 +1193,7 @@ impl Renderer {
                 module: &shader,
                 entry_point: Some("vertex"),
                 compilation_options: Default::default(),
-                buffers: &[wgpu::VertexBufferLayout {
+                buffers: &[Some(wgpu::VertexBufferLayout {
                     array_stride: 72,
                     step_mode: wgpu::VertexStepMode::Instance,
                     attributes: &[
@@ -1233,7 +1233,7 @@ impl Renderer {
                             shader_location: 6,
                         },
                     ],
-                }],
+                })],
             },
             primitive: Default::default(),
             depth_stencil: Some(wgpu::DepthStencilState {

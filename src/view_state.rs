@@ -179,6 +179,7 @@ impl Workbench {
         self.cancel_geometry_drag();
         self.geometry.library_drag.set(None);
         self.geometry.target.set(None);
+        self.cancel_activity_annotation();
         self.measurement.clear();
         self.drag.state.set(None);
         self.cancel_filter_input_drag();

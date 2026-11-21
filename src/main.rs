@@ -1,6 +1,14 @@
 #![recursion_limit = "256"]
 #![cfg_attr(all(windows, not(test)), windows_subsystem = "windows")]
 mod action_button;
+mod activity;
+mod activity_annotation;
+mod activity_notifications;
+mod activity_pane;
+mod activity_record;
+mod activity_state;
+#[cfg(test)]
+mod activity_tests;
 mod analysis_heatmap;
 mod analysis_plot;
 mod analysis_range;

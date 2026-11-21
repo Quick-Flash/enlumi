@@ -105,12 +105,10 @@ struct ReplayProbe {
     gpu: Rc<RefCell<Option<Arc<zgui_render_wgpu::Gpu>>>>,
 }
 impl zgui::runtime::FrameProbe for ReplayProbe {
-    fn frame_ended(&self, _window: &zgui::runtime::Window) {}
-    fn frame_reported(
-        &self,
-        _window: &zgui::runtime::Window,
-        report: &zgui::runtime::window::frame::FrameReport,
-    ) {
+    fn frame_ended(&self, window: &zgui::runtime::Window) {
+        let Some(report) = window.last_frame_report() else {
+            return;
+        };
         let wait = Instant::now();
         if let Some(gpu) = self.gpu.borrow().as_ref() {
             gpu.wait();

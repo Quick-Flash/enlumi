@@ -1,4 +1,5 @@
 use crate::action_button::ActionButtonProps;
+use crate::activity_pane::ActivityPaneProps;
 use crate::field_label::FieldLabelProps;
 use crate::geometry_library::GeometryLibraryProps;
 use crate::parameter_details::ParameterDetailsProps;
@@ -10,6 +11,7 @@ use zgui::prelude::*;
 
 #[component]
 pub fn Browser(workbench: Workbench) -> impl IntoView {
+    install_stylesheet("enlumi-activity", include_str!("activity.css"));
     let rows = crate::browser_fields::rows(workbench);
     let port = NodeRef::new();
     provide_local_context(crate::profile_preset_tree::ProfileViewport(port));
@@ -45,10 +47,21 @@ pub fn Browser(workbench: Workbench) -> impl IntoView {
         row(class = "browser", class:hidden = move || !workbench.sidebar_visible.get(), style:width = move || Some(format!("{}px", workbench.sidebar_width.get() + 3.0))) {
             column(class = "signal-sidebar") {
                 row(class = "browser-heading") {
-                    text(class="heading") {"Fields"}
+                    ActionButton(class="browser-fields-tab",class:setting-active=move ||!workbench.activity.open.get(),
+                        on:click=move |_|workbench.show_fields()) {"Fields"}
+                    ActionButton(class="browser-activity-tab",class:setting-active=move ||workbench.activity.open.get(),
+                        on:click=move |_|workbench.show_activity()) {"Activity"}
+                    if move ||!workbench.activity.open.get() {
+                    row(class="browser-field-tools") {
                     ActionButton(class = "open-filters", node_ref = workbench.filter_button, class:setting-active = move || workbench.filters_open.get(), disabled = Signal::derive_local(move || workbench.log.get().is_none() || workbench.loading.get()), on:click = move |_| workbench.filters_open.update(|open| *open = !*open)) { "Filters" }
                     ActionButton(class = "collapse-fields", on:click = move |_| {workbench.expanded.set(std::collections::BTreeSet::from(["@raw".into()]));workbench.profiles.open.set(false);}) { "Collapse all" }
+                    }
+                    }
                 }
+                if move ||workbench.activity.open.get() {
+                    ActivityPane(workbench=workbench)
+                } else {
+                column(class="browser-fields") {
                 SidebarSearch(value = workbench.field_query, placeholder = "Search fields", label = "Search fields") {
                     SidebarHelp(label = "Field shortcuts") {
                         text(class="heading") { "Plot and filter fields" }
@@ -104,8 +117,10 @@ pub fn Browser(workbench: Workbench) -> impl IntoView {
                 if move || workbench.log.get().is_some_and(|log| !log.warnings.is_empty()) {
                     text(class = "warnings") {{move || workbench.log.with(|log| log.as_ref().map_or_else(String::new, |log| format!("{} load warnings", log.warnings.len())))}}
                 }
+                }
+                }
             }
-            control(class = "sidebar-grip workspace-divider", tabindex = Focus::Sequential, a11y:label = "Resize field browser",
+            control(class = "sidebar-grip workspace-divider", tabindex = Focus::Sequential, a11y:label = "Resize sidebar",
                 on:pointer_down = move |event| { resize.set(Some((event.position.x.0, workbench.sidebar_width.get_untracked()))); event.capture_pointer(); },
                 on:pointer_move = move |event| { if let Some((x, width)) = resize.get_untracked() { workbench.sidebar_width.set((width + event.position.x.0 - x).clamp(220.0, 480.0)); } },
                 on:pointer_up = move |event| { resize.set(None); event.release_pointer(); },

@@ -1,4 +1,5 @@
 //! Timestamped MAVLink records written by Mission Planner, QGroundControl and MAVProxy.
+mod activity;
 use super::{LogStore, RawSignal, SignalInfo};
 use px4_ulog::full_parser::SomeVec;
 use std::{
@@ -412,6 +413,7 @@ impl LogStore {
         let mut last = 0;
         let mut values = 0;
         let mut channels = 0;
+        let mut activity = activity::Activity::default();
         while let Some(record) = reader
             .next()
             .map_err(|error| format!("Cannot read telemetry log: {error}"))?
@@ -420,6 +422,11 @@ impl LogStore {
                 reader.stats.backwards += 1;
                 continue;
             }
+            activity.ingest(
+                &record,
+                reader.stats.records,
+                *origin.get_or_insert(record.time),
+            );
             let key = format!(
                 "mavlink/{}.{}/{}{}",
                 record.system,
@@ -542,6 +549,7 @@ impl LogStore {
             warnings,
             blackbox_headers: BTreeMap::new(),
             settings: BTreeMap::new(),
+            activity: activity.finish(),
             origin: origin.unwrap_or(last),
             signals,
         })

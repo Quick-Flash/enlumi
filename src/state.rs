@@ -57,6 +57,7 @@ pub struct Pane {
     pub links: RwSignal<LinkOptions, LocalStorage>,
     pub lines: RwSignal<Vec<Line>, LocalStorage>,
     pub geometry: RwSignal<BTreeSet<u64>, LocalStorage>,
+    pub activity_annotations: RwSignal<BTreeSet<crate::activity::Channel>, LocalStorage>,
     pub legend_order: RwSignal<Vec<u64>, LocalStorage>,
     pub hidden_geometry: RwSignal<BTreeSet<u64>, LocalStorage>,
     pub selected: RwSignal<Option<u64>, LocalStorage>,
@@ -139,6 +140,7 @@ impl Pane {
             }),
             lines,
             geometry: RwSignal::new_local(BTreeSet::new()),
+            activity_annotations: RwSignal::new_local(BTreeSet::new()),
             legend_order: RwSignal::new_local(Vec::new()),
             hidden_geometry: RwSignal::new_local(BTreeSet::new()),
             view_lines,
@@ -243,6 +245,7 @@ impl Pane {
 
 #[derive(Clone, Copy)]
 pub struct Workbench {
+    pub activity: crate::activity_state::ActivityUi,
     pub timeline: crate::timeline::Timeline,
     pub(crate) map_tiles: StoredValue<Option<crate::mapping::Service>, LocalStorage>,
     pub authoring: crate::preset_ui::Authoring,
@@ -305,6 +308,7 @@ impl Workbench {
     pub fn new() -> Self {
         let views = crate::view_state::Views::new();
         Self {
+            activity: crate::activity_state::ActivityUi::new(),
             timeline: crate::timeline::Timeline::new(),
             map_tiles: StoredValue::new_local(None),
             authoring: crate::preset_ui::Authoring::new(),
@@ -423,6 +427,9 @@ impl Workbench {
                     }
                     self.finish_view_gestures();
                     self.loaded_generation.set(generation);
+                    self.activity.selected.set(None);
+                    self.activity.reveal.set(None);
+                    self.activity.focus_records.set(Vec::new());
                     self.loading.set(false);
                     self.measurement.clear();
                     if session.is_none() {
@@ -772,6 +779,8 @@ impl Workbench {
                     .collect()
             }));
         copy.state_tint.set(source.state_tint.get_untracked());
+        copy.activity_annotations
+            .set(source.activity_annotations.get_untracked());
         copy.plot.ranges.set(source.plot.ranges.get_untracked());
         copy.plot.auto_fit.set(source.plot.auto_fit.get_untracked());
         copy.links.set(source.links.get_untracked());

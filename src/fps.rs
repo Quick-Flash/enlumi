@@ -19,9 +19,11 @@ struct Probe {
     started: Instant,
 }
 impl FrameProbe for Probe {
-    fn frame_ended(&self, _window: &Window) {}
-    fn frame_reported(&self, _window: &Window, report: &FrameReport) {
-        self.write_profile(report);
+    fn frame_ended(&self, window: &Window) {
+        let Some(report) = window.last_frame_report() else {
+            return;
+        };
+        self.write_profile(&report);
         let stats = match report.outcome {
             FrameOutcome::Presented(stats) => Some(stats),
             _ => None,

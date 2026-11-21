@@ -125,7 +125,7 @@ fn PlotMenuEntries(
     settings: RwSignal<bool, LocalStorage>,
 ) -> impl IntoView {
     view! {
-        MenuItem(class="plot-add-fields",on_select=UnsyncCallback::new(move |()|{workbench.activate(pane.id);workbench.sidebar_visible.set(true);})) {"Choose fields to add…"}
+        MenuItem(class="plot-add-fields",on_select=UnsyncCallback::new(move |()|{workbench.activate(pane.id);workbench.show_fields();})) {"Choose fields to add…"}
         MenuItem(class="plot-add-preset",on_select=UnsyncCallback::new(move |()|workbench.open_preset_browser(crate::preset_browser::BrowseTarget::Plot,None))) {"Add plot preset…"}
         MenuItem(class="plot-save-preset",on_select=UnsyncCallback::new(move |()|workbench.begin_save(CaptureKind::Plot(pane.id)))) {"Save plot preset…"}
         MenuItem(class="plot-update-preset",disabled=Signal::derive_local(move ||pane.preset.with(Option::is_none)),on_select=UnsyncCallback::new(move |()|if let Some(source)=pane.preset.get_untracked(){workbench.update_preset(CaptureKind::Plot(pane.id),source);})) {{move ||pane.preset.get().map_or_else(||"Update source preset".to_owned(),|source|if workbench.preset_modified(&CaptureKind::Plot(pane.id),&source){"Update source preset · Modified".into()}else{"Update source preset".into()})}}

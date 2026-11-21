@@ -368,6 +368,29 @@ Click **â–¾ Legend** to minimize legend to its heading. Click **â–¸ Lege
 again. Plotted fields, geometry, and visibility remain unchanged. Each plot has
 its own collapsed state; line settings remain available while collapsed.
 
+## Activity
+
+Choose **Activity** beside **Fields** in the sidebar, or press **Ctrl + backtick**.
+Choose a channel to browse settings, console output, MAVLink messages, events, or
+import issues. Search and filters are saved per channel. Select a record to see
+its full text, source, timing, and original fields.
+
+To name a structured event, open **Events**, select a record, enter an **Event
+name**, and choose **Save**. Enlumi uses that name for every occurrence of the
+same event ID within its source namespace, including in search and plot labels.
+Save a blank name to clear it. Names are saved locally across sessions.
+
+Choose **Add to plot** to add the selected channel to the active time plot, or
+drag it onto another time plot. Add more channels the same way. Hover or focus
+a marker to read its text. Click to pin the timeline and inspect the matching
+records in Activity. Nearby records share a marker. Remove channels from the
+plot legend. Plot recipes and duplication retain attached channels.
+
+Only timed records appear on plots. The Settings channel marks changes. ULog
+parameter changes use the preceding recorded timestamp when available, marked
+**?** for estimated position. MAVLink parameter replies use observation time.
+Records without usable timing remain available in Activity.
+
 ## Frequency analysis
 
 Open toolbar **Analyze**, drag fields or profile views into inputs, choose analysis mode, then drag signals onto a plot. Drop heatmap conditioning field into its dedicated target. **Select on plot** chooses time bounds by dragging; **Use visible range** copies active time plot bounds. **Remove DC** toggles mean subtraction. Expand profile views to drag individual members. See [frequency analysis](FREQUENCY_ANALYSIS.md) for scaling, sampling, units, and limits.

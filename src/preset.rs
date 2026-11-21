@@ -10,6 +10,10 @@ pub struct PlotPreset {
     pub background: Option<[u8; 3]>,
     #[serde(default)]
     pub state_tint: bool,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub setting_notifications: bool,
+    #[serde(default, skip_serializing_if = "BTreeSet::is_empty")]
+    pub activity_annotations: BTreeSet<crate::activity::Channel>,
     pub lines: Vec<PresetLine>,
     #[serde(default)]
     pub geometry: Vec<String>,

@@ -15,6 +15,8 @@ use zgui::vocab::{Modifiers, PointerAction, PointerEvent, Timestamp};
 use zgui_platform_headless::Harness;
 use zgui_testkit_scene::CaptureRenderer;
 
+#[path = "activity_layout_tests.rs"]
+mod activity_layout_tests;
 #[path = "performance_replay.rs"]
 mod performance_replay;
 
@@ -190,19 +192,15 @@ fn fps_ticks_continuously_without_continuous_restyle() {
         Rc<std::cell::Cell<usize>>,
     );
     impl zgui::runtime::FrameProbe for Frames {
-        fn frame_ended(&self, _window: &zgui::runtime::Window) {
+        fn frame_ended(&self, window: &zgui::runtime::Window) {
             self.0.set(self.0.get() + 1);
-        }
-        fn frame_reported(
-            &self,
-            window: &zgui::runtime::Window,
-            report: &zgui::runtime::window::frame::FrameReport,
-        ) {
-            self.frame_ended(window);
-            if report.restyled > 0 {
+            if window
+                .last_frame_report()
+                .is_some_and(|report| report.restyled > 0)
+            {
                 self.2.set(self.2.get() + 1);
             }
-            self.1.frame_reported(window, report);
+            self.1.frame_ended(window);
         }
     }
     let frames = Rc::new(std::cell::Cell::new(0));
