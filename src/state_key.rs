@@ -1,7 +1,20 @@
+use crate::action_button::ActionButtonProps;
 use crate::state::{Pane, Workbench};
 use crate::state_band_key::StateBandKeyProps;
 use zgui::prelude::*;
 use zgui_ui::prelude::*;
+
+#[component]
+pub fn StateBandLegendToggle(expanded: RwSignal<bool, LocalStorage>) -> impl IntoView {
+    let semantics =
+        Attrs::new().a11y_from(A11yBinding::new(Role::Button).expanded(move || expanded.get()));
+    view! {
+        ActionButton(class="state-band-legend-toggle",on:click=move |_|expanded.update(|open|*open= !*open),{..semantics}) {
+            {move ||if expanded.get() {"Hide state bands"} else {"Show state bands"}}
+        }
+    }
+}
+
 pub fn legend_entries(workbench: Workbench, pane: Pane) -> Vec<plot::SvgLegendEntry> {
     let hidden = pane.hidden_geometry.get_untracked();
     workbench
@@ -35,6 +48,7 @@ pub fn StateKey(workbench: Workbench, pane: Pane) -> impl IntoView {
 /// Legend form: band names only; rules show on hover.
 #[component]
 pub fn StateLegend(workbench: Workbench, pane: Pane) -> impl IntoView {
+    let expanded = RwSignal::new_local(false);
     let items = Memo::new(move |_| {
         let hidden = pane.hidden_geometry.get();
         workbench
@@ -44,7 +58,8 @@ pub fn StateLegend(workbench: Workbench, pane: Pane) -> impl IntoView {
             .collect::<Vec<_>>()
     });
     view! {column(class="state-color-key") {
-        for item in move ||items.get(),key=|item|(item.id,item.name.clone(),item.color) {
+        if move ||items.with(Vec::len) > 1 {StateBandLegendToggle(expanded=expanded)}
+        for item in move ||if items.with(Vec::len) <= 1 || expanded.get() {items.get()} else {Vec::new()},key=|item|(item.id,item.name.clone(),item.color) {
             Tooltip {
                 TooltipTrigger(class="state-legend-trigger") {
                     row(class="legend-entry state-legend-band") {

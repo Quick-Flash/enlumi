@@ -275,7 +275,7 @@ No plots, log paths, scripts, or filter drafts are restored across launches.
 **Line**, then drag inside plot. Shapes use data coordinates: pan/zoom changes
 view, while bounds stay anchored. Geometry does not change automatic axis fitting.
 
-Each plot's legend includes its geometry, even when plot contains no signals. Drag fields, geometry, and time bands into any legend position; Up/Down reorders focused entries. Geometry order controls overlapping shapes and band label rows. State bands list their named state colors beneath legend entry. **Separate by unit** in the plot's **⋯** menu splits lines with different unit labels into separate plots.
+Each plot's legend includes its geometry, even when plot contains no signals. Drag fields, geometry, and time bands into any legend position; Up/Down reorders focused entries. Geometry order controls overlapping shapes and band label rows. When a legend contains multiple state bands, click **Show state bands** to reveal their entries. Hover over a band entry to see its state colors. **Separate by unit** in the plot's **⋯** menu splits lines with different unit labels into separate plots.
 Click geometry name to show/hide that plot's copy. Pencil opens live editor;
 **X** removes geometry from that plot while preserving saved definition.
 

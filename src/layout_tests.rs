@@ -6309,6 +6309,48 @@ fn geometry_draw_edit_reuse_and_cancel_keep_plot_bounds() {
 }
 
 #[test]
+fn multiple_state_bands_start_collapsed_in_plot_legend() {
+    use crate::geometry::{Geometry, GeometryKind};
+
+    let (mut harness, workbench) = geometry_harness();
+    let pane = workbench.pane();
+    let mut band = Geometry::new(workbench.id(), GeometryKind::Band, kurbo::Point::ZERO);
+    band.states = Some(crate::state_tint::tests::fixture().states);
+    for item in [
+        band.clone(),
+        Geometry {
+            id: workbench.id(),
+            ..band
+        },
+    ] {
+        let id = item.id;
+        workbench.geometry.items.update(|items| items.push(item));
+        workbench.attach_geometry(id, pane, true);
+    }
+    harness.settle(128);
+    assert!(
+        harness.app().windows()[0]
+            .nodes_with_class("geometry-legend-row")
+            .is_empty()
+    );
+    click_class(&mut harness, "state-band-legend-toggle");
+    assert_eq!(
+        harness.app().windows()[0]
+            .nodes_with_class("geometry-legend-row")
+            .len(),
+        2
+    );
+    click_class(&mut harness, "state-band-legend-toggle");
+    assert!(
+        harness.app().windows()[0]
+            .nodes_with_class("geometry-legend-row")
+            .is_empty()
+    );
+    assert_eq!(pane.geometry.with_untracked(|ids| ids.len()), 2);
+    assert!(pane.hidden_geometry.with_untracked(|ids| ids.is_empty()));
+}
+
+#[test]
 fn state_bands_map_sources_render_labels_refresh_and_keep_manual_highlights() {
     use crate::{
         geometry::{Geometry, GeometryKind},

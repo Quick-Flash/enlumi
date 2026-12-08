@@ -1,6 +1,7 @@
 use crate::{
     geometry_legend_row::GeometryLegendRowProps,
     state::{Pane, Workbench},
+    state_key::StateBandLegendToggleProps,
 };
 use plot::zgui_series::LegendEntryProps;
 use zgui::prelude::*;
@@ -69,12 +70,25 @@ pub fn register_snapshot_legend(workbench: Workbench, pane: Pane) {
 #[component]
 pub fn GeometryLegend(workbench: Workbench, pane: Pane) -> impl IntoView {
     let host = workbench.legend_host();
+    let expanded = RwSignal::new_local(false);
+    let multiple_bands = Memo::new(move |_| {
+        workbench
+            .ordered_geometry(pane)
+            .iter()
+            .filter(|item| item.states.is_some())
+            .count()
+            > 1
+    });
     view! { column(class = "geometry-legend") {
+        if move ||multiple_bands.get() {StateBandLegendToggle(expanded=expanded)}
         for entry in move || {
             let lines = pane.view_lines.get();
+            let show_bands = !multiple_bands.get() || expanded.get();
             workbench.geometry.items.track();
             workbench.legend_keys(pane).into_iter().filter_map(|key| {
-                let name = if key >= (1_u64 << 63) { workbench.geometry_item(!key).map(|item| item.name) }
+                let name = if key >= (1_u64 << 63) {
+                    workbench.geometry_item(!key).filter(|item| show_bands || item.states.is_none()).map(|item| item.name)
+                }
                     else { lines.iter().find(|line| line.id == key).map(|line| line.name.clone()) };
                 name.map(|name| (key, name))
             }).collect::<Vec<_>>()
