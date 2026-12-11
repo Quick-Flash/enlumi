@@ -1,3 +1,4 @@
+use reactive_graph::graph::Observer;
 use serde::{Deserialize, Serialize};
 use zgui::prelude::*;
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -95,11 +96,14 @@ pub fn darker([r, g, b, a]: [u8; 4]) -> [u8; 4] {
 pub fn arrows(pane: crate::state::Pane, id: u64) -> bool {
     current(pane, Some(id)).direction_arrows.unwrap_or_else(|| {
         pane.trajectory
-            .with(|s| s.as_ref().is_some_and(|s| s.arrows))
+            .with_untracked(|s| s.as_ref().is_some_and(|s| s.arrows))
     })
 }
 pub fn selected(pane: crate::state::Pane) -> Option<u64> {
-    let selected = pane.selected.get();
+    if Observer::get().is_some() {
+        pane.selected.track();
+    }
+    let selected = pane.selected.get_untracked();
     pane.view_lines.with(|lines| {
         lines
             .iter()
@@ -109,18 +113,22 @@ pub fn selected(pane: crate::state::Pane) -> Option<u64> {
     })
 }
 pub fn current(pane: crate::state::Pane, id: Option<u64>) -> TraceColor {
-    use zgui::prelude::*;
-    let styles = pane.trace_colors.get();
-    pane.trajectory
-        .with(|spec| {
-            spec.as_ref()
-                .zip(id)
-                .map(|(spec, id)| crate::mapping::telemetry::style_for(spec, &styles, id))
-        })
-        .unwrap_or_else(|| {
-            id.and_then(|id| styles.get(&id).copied())
-                .unwrap_or_default()
-        })
+    if Observer::get().is_some() {
+        pane.trace_colors.track();
+        pane.trajectory.track();
+    }
+    pane.trace_colors.with_untracked(|styles| {
+        pane.trajectory
+            .with_untracked(|spec| {
+                spec.as_ref()
+                    .zip(id)
+                    .map(|(spec, id)| crate::mapping::telemetry::style_for(spec, styles, id))
+            })
+            .unwrap_or_else(|| {
+                id.and_then(|id| styles.get(&id).copied())
+                    .unwrap_or_default()
+            })
+    })
 }
 pub fn change(
     pane: crate::state::Pane,

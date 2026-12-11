@@ -6,6 +6,7 @@ use crate::{
     trace_color,
 };
 use plot::zgui_series::LineStyleProps;
+use reactive_graph::graph::Observer;
 use zgui::prelude::*;
 use zgui_ui::prelude::*;
 
@@ -24,15 +25,25 @@ pub fn MapLineSettings(
     );
     let anchor = RwSignal::new_local(selected.get_untracked());
     let ids = Signal::derive_local(move || {
+        let tracked = Observer::get().is_some();
+        if tracked {
+            selection.track();
+        }
         let mut ids = pane.view_lines.with(|lines| {
-            lines
-                .iter()
-                .filter(|line| selection.with(|set| set.contains(&line.id)))
-                .map(|line| line.id)
-                .collect::<Vec<_>>()
+            selection.with_untracked(|set| {
+                lines
+                    .iter()
+                    .filter(|line| set.contains(&line.id))
+                    .map(|line| line.id)
+                    .collect::<Vec<_>>()
+            })
         });
         if ids.is_empty() {
-            ids.extend(selected.get());
+            ids.extend(if tracked {
+                selected.get()
+            } else {
+                selected.get_untracked()
+            });
         }
         ids
     });

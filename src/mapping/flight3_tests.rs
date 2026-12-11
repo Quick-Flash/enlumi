@@ -7,6 +7,7 @@ use zgui::{
 use zgui_platform_headless::Harness;
 #[test]
 fn normal_3d_map_renders_bound_altitude_and_switches_modes() {
+    let _gpu = super::super::test_renderer::lock_gpu();
     let _zone = zgui::reactive::enter_non_reactive_zone();
     let Some(graphics) = super::super::test_renderer::graphics() else {
         return;

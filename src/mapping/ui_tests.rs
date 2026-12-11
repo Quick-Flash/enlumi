@@ -360,6 +360,7 @@ fn spatial_annotations_follow_orbit_and_hide_unprojectable_ends() {
     use std::sync::Arc;
     let preview = std::env::var_os("ENLUMI_3D_ANNOTATIONS_PREVIEW");
     let render_preview = preview.is_some();
+    let _gpu = render_preview.then(super::test_renderer::lock_gpu);
     let captured = Rc::new(RefCell::new(None));
     let saved = captured.clone();
     let handler = app().with_size(800., 600.).with_stylesheet(super::preview::stylesheet())
@@ -1179,6 +1180,7 @@ fn map_controls_preview() {
     let Some(path) = std::env::var_os("ENLUMI_MAP_CONTROLS_PREVIEW") else {
         return;
     };
+    let _gpu = super::test_renderer::lock_gpu();
     let Some(graphics) = super::test_renderer::graphics() else {
         return;
     };

@@ -31,6 +31,7 @@ pub(super) fn record_producer(stats: Arc<Stats>) {
     }
 }
 
+#[track_caller]
 fn pump(harness: &mut Harness<zgui::runtime::Runtime>, until: impl Fn() -> bool) {
     // Cold GPU submissions can drain after the final fixture tile is decoded.
     let deadline = Instant::now() + Duration::from_secs(30);
@@ -64,8 +65,9 @@ pub(super) fn capture(pixels: &zgui_render_wgpu::Pixels, path: impl AsRef<std::p
 fn offline_preview_renders_and_releases_hidden_gpu_panes() {
     use super::{
         preview::{PreviewProps, stylesheet},
-        test_renderer::ReadbackRenderer,
+        test_renderer::{ReadbackRenderer, lock_gpu},
     };
+    let _gpu = lock_gpu();
     let probe = Probe::default();
     let saved = probe.clone();
     let Some(graphics) = super::test_renderer::graphics() else {
@@ -497,6 +499,10 @@ fn load_map_fixture(
     root: &std::path::Path,
     live: bool,
 ) {
+    // Publish the current terrain demand before checking whether its tiles are ready.
+    harness.settle(64);
+    harness.advance(super::terrain_view::TILE_DEMAND_INTERVAL);
+    harness.settle(64);
     let deadline = Instant::now() + Duration::from_secs(if live { 120 } else { 45 });
     while !model.service.complete() {
         if !live && (map_fixture(root, &model.service.requested()) || model.service.failed()) {
@@ -528,9 +534,10 @@ fn read_pixels(harness: &Harness<zgui::runtime::Runtime>) -> zgui_render_wgpu::P
 fn map_and_terrain_render_local_xyz_and_reuse_textures_while_navigating() {
     use super::{
         preview::{PreviewProps, stylesheet},
-        test_renderer::ReadbackRenderer,
+        test_renderer::{ReadbackRenderer, lock_gpu},
         tiles::Config,
     };
+    let _gpu = lock_gpu();
     let _zone = zgui::reactive::enter_non_reactive_zone();
     let Some(graphics) = super::test_renderer::graphics() else {
         return;

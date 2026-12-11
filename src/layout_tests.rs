@@ -5761,16 +5761,24 @@ fn sidebar_profiles_and_view_buttons_work_in_real_layout() {
         library.size.width.0 > 200.0 && library.size.height.0 > 0.0,
         "{library:?}"
     );
-    click_class(&mut harness, "profile-files-toggle");
+    // Wait for the scan to finish before clicking. New profile controls can move the toggle.
     let deadline = Instant::now() + Duration::from_secs(10);
-    while harness.app().windows()[0]
-        .nodes_with_class("profile-file-name")
-        .is_empty()
-    {
-        assert!(Instant::now() < deadline, "Profile scan did not finish");
+    loop {
+        let window = &harness.app().windows()[0];
+        let toggle = window.nodes_with_class("profile-files-toggle")[0];
+        if window.dom().text_content(toggle).ends_with('1') {
+            break;
+        }
+        let error = workbench.profiles.error.get_untracked();
+        assert!(error.is_empty(), "Profile scan failed: {error}");
+        assert!(
+            Instant::now() < deadline,
+            "Profile scan did not list ESC setup"
+        );
         harness.settle(128);
         std::thread::sleep(Duration::from_millis(2));
     }
+    click_class(&mut harness, "profile-files-toggle");
     click_class(&mut harness, "profile-file-name");
     harness.settle(128);
     workbench.field_query.set("no matching fields".into());
@@ -7554,9 +7562,13 @@ fn analysis_field_gestures_create_fft_and_conditioned_heatmap_in_separate_tabs()
         harness.deliver_to_first(pointer(PointerAction::Moved, target.0, target.1));
         harness.settle(128);
         harness.deliver_to_first(pointer(PointerAction::Released, target.0, target.1));
+        harness.settle(128);
         let deadline = Instant::now() + Duration::from_secs(10);
         while workbench.view_untracked().analysis.busy.get_untracked() {
-            assert!(Instant::now() < deadline);
+            assert!(
+                Instant::now() < deadline,
+                "Spectral analysis did not finish"
+            );
             harness.pump();
             std::thread::sleep(Duration::from_millis(2));
         }

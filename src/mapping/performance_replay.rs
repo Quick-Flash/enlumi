@@ -90,6 +90,7 @@ fn scene(count: usize, samples: usize, ground: bool) -> Scene {
 #[test]
 #[ignore = "real GPU 3D interaction replay; writes target/map3d-replay.csv"]
 fn replay_3d_interactions() {
+    let _gpu = super::test_renderer::lock_gpu();
     let Some(graphics) = super::test_renderer::graphics() else {
         return;
     };

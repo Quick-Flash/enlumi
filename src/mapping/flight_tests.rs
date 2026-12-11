@@ -363,6 +363,7 @@ fn normal_map_renders_picks_time_reuses_geometry_and_handles_hide_reload_and_clo
         vocab::{Modifiers, PointerAction, PointerButton, PointerEvent, Timestamp},
     };
     use zgui_platform_headless::Harness;
+    let _gpu = super::super::test_renderer::lock_gpu();
     let _zone = zgui::reactive::enter_non_reactive_zone();
     let Some(graphics) = super::super::test_renderer::graphics() else {
         return;

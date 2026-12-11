@@ -8,6 +8,7 @@ use plot::{
     zgui_link::LinkOptions,
     zgui_workspace::{DockPane, SeriesDrag},
 };
+use reactive_graph::graph::Observer;
 use std::{
     collections::{BTreeMap, BTreeSet},
     future::Future,
@@ -73,10 +74,14 @@ impl Pane {
         let lines = RwSignal::new_local(Vec::<Line>::new());
         let trajectory = RwSignal::new_local(None::<crate::trajectory::Spec>);
         let view_lines = Signal::derive_local(move || {
-            let spec = trajectory.get();
+            if Observer::get().is_some() {
+                trajectory.track();
+                lines.track();
+            }
+            let spec = trajectory.get_untracked();
             let pairs = spec.as_ref().map(|spec| spec.pairs());
             lines
-                .get()
+                .get_untracked()
                 .into_iter()
                 .filter(|line| {
                     pairs

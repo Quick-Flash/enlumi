@@ -95,9 +95,10 @@ mod tests {
             map: Some(Default::default()),
             ..Default::default()
         }));
-        assert_eq!(links_label(pane, true), "Pointer · Time · Range");
+        let label = Memo::new(move |_| links_label(pane, true));
+        assert_eq!(label.get_untracked(), "Pointer · Time · Range");
         pane.links.update(|links| links.pointer = false);
-        assert_eq!(links_label(pane, true), "Time · Range");
+        assert_eq!(label.get_untracked(), "Time · Range");
         assert_eq!(
             links_items(true),
             [(2, "Pointer"), (4, "Timeline"), (5, "Time range")]

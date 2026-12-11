@@ -1,5 +1,15 @@
-use std::time::Duration;
+use std::{
+    sync::{Mutex, MutexGuard},
+    time::Duration,
+};
 use zgui::render::*;
+
+pub(super) fn lock_gpu() -> MutexGuard<'static, ()> {
+    // Tests open separate devices on the same adapter and share its render capacity.
+    static GPU: Mutex<()> = Mutex::new(());
+    GPU.lock()
+        .unwrap_or_else(std::sync::PoisonError::into_inner)
+}
 
 pub(super) fn graphics() -> Option<zgui_render_wgpu::SharedGraphics> {
     let thread = std::thread::current();

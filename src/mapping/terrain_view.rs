@@ -4,8 +4,10 @@ use super::{
     terrain::{Orbit, Scene, Selector},
     tiles::{Provider, Service},
 };
-use std::sync::Arc;
+use std::{sync::Arc, time::Duration};
 use zgui::{prelude::*, reactive::RenderEffect};
+
+pub(super) const TILE_DEMAND_INTERVAL: Duration = Duration::from_millis(50);
 
 #[derive(Clone, Copy)]
 struct Drag {
@@ -129,7 +131,7 @@ pub fn TerrainView(
     });
     // Requests only steer downloads, not what is drawn: a drag need not
     // recompute them every frame, but the final view is always requested.
-    let demand_throttle = super::throttle::Throttle::new(std::time::Duration::from_millis(50));
+    let demand_throttle = super::throttle::Throttle::new(TILE_DEMAND_INTERVAL);
     let request = move || {
         let _profile = crate::frame_profile::section("map.demand");
         let leaves = coverage.get_untracked();

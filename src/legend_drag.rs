@@ -1,12 +1,12 @@
 use crate::state::{Pane, Workbench};
-use reactive_graph::graph::untrack;
+use reactive_graph::graph::{Observer, untrack};
 use zgui::prelude::*;
 
 pub use plot::zgui_series::LegendDrag;
 impl Workbench {
     // Field IDs grow from zero; complemented geometry IDs occupy upper half.
     pub fn legend_keys(self, pane: Pane) -> Vec<u64> {
-        if reactive_graph::graph::Observer::get().is_none() {
+        if Observer::get().is_none() {
             return untrack(|| self.legend_keys_tracked(pane));
         }
         self.legend_keys_tracked(pane)
@@ -25,7 +25,10 @@ impl Workbench {
     }
     pub fn ordered_geometry(self, pane: Pane) -> Vec<crate::geometry::Geometry> {
         let keys = self.legend_keys(pane);
-        self.geometry.items.with(|items| {
+        if Observer::get().is_some() {
+            self.geometry.items.track();
+        }
+        self.geometry.items.with_untracked(|items| {
             keys.into_iter()
                 .filter(|key| *key >= (1_u64 << 63))
                 .filter_map(|key| items.iter().find(|item| item.id == !key).cloned())
