@@ -117,7 +117,7 @@ pub fn ActivityPane(workbench: Workbench) -> impl IntoView {
                         ParameterHistory(records=records,selected=selected)
                     }
                     if move ||selected.get().is_some_and(|r|!r.raw.is_empty()) {
-                        ActionButton(on:click=move |_|show_raw.update(|show|*show=!*show)) {text {{move ||if show_raw.get(){"Hide original fields"}else{"Show original fields"}}}}
+                        ActionButton(on:click=move |_|show_raw.update(|show| *show = !*show)) {text {{move ||if show_raw.get(){"Hide original fields"}else{"Show original fields"}}}}
                         if move ||show_raw.get() {
                             Textarea(class="activity-raw",read_only=true,label="Original record fields",value=Binding::controlled(Signal::derive_local(move ||selected.get().map_or_else(String::new,|r|r.raw)),|_|{}))
                         }
